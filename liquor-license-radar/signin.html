@@ -339,4 +339,4 @@ function startSignUp(){const f=document.getElementById('su-form'),steps=[...f.qu
  document.addEventListener('click',e=>{const a=e.target.closest('[data-plan]');if(a){f.querySelector('[value="'+a.dataset.plan+'"]').checked=true;pick()}});
  const h=(location.search.match(/plan=(\d+)/)||[])[1];if(h){const r=f.querySelector('[value="$'+h+'"]');if(r)r.checked=true}pick();show()}
 startSignIn(document.getElementById('si-box'),document.getElementById('full-root'));
-</script></body></html>
+</script><script src="/visits.js" async></script></body></html>

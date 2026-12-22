@@ -196,4 +196,4 @@ function startDish(){const all=[...document.querySelectorAll('.top .dish')],calm
  const step=()=>{on=false;d+=(to-d)*.07;if(to-d<.5)d=to;const a='rotate('+dishAt(d).toFixed(2)+' 20 44)';all.forEach(g=>g.setAttribute('transform',a));if(d!==to)go()},go=()=>{if(!on){on=true;requestAnimationFrame(step)}};
  addEventListener('scroll',()=>{const n=Math.min(Math.abs(scrollY-y),400);y=scrollY;if(calm.matches)return;to+=n;go()},{passive:true})}
 startDish();
-</script></body></html>
+</script><script src="/visits.js" async></script></body></html>
