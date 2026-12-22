@@ -170,6 +170,10 @@ html{scroll-padding-top:92px}
 @media(max-width:760px){html{scroll-padding-top:112px}.top{display:block;padding:4px 14px 2px}.top .logo{font-size:13px;min-height:48px}.logo svg{width:56px;height:42px}.top nav{display:flex;flex-wrap:nowrap;justify-content:space-between;gap:0}.top .link{font-size:14.5px;min-height:40px;display:inline-flex;align-items:center;white-space:nowrap}.top nav .btn{position:absolute;right:14px;top:6px;min-height:42px;padding:0 16px;font-size:15px}}
 .rep .filing{border-left:7px solid var(--kc,#cfc6bd)}.rep .kind{background:var(--kc);color:var(--kf)}.rep .line .t-new,.rep .line .t-loc,.rep .line .t-own,.rep .line .t-oth{background:#f3ebe3;color:var(--ink)}
 .legend{display:flex;flex-wrap:wrap;gap:6px;margin:14px 0 6px}.legend button{display:inline-flex;align-items:center;gap:6px;min-height:44px;padding:0 12px;border-radius:999px;border:1.5px solid #cfae93;background:#fff;color:var(--ink);font:600 14px Inter,system-ui,sans-serif;cursor:pointer}.legend button.on{border-color:var(--night);box-shadow:inset 0 0 0 1.5px var(--night)}.legend i{width:14px;height:14px;border-radius:4px;background:var(--kc);flex:none;border:1px solid rgba(0,0,0,.15)}
+.hello{background:var(--night);color:#fff;text-align:center;min-height:70vh;display:grid;align-content:center;padding:40px 0}.hello[hidden]{display:none}
+.hello svg{width:200px;height:150px;overflow:visible;margin:0 auto 18px;display:block}.hello .lead{margin-top:10px}#si-when{margin-top:8px;min-height:1.6em}
+@media(prefers-reduced-motion:no-preference){.hello .dish{transform-box:view-box;transform-origin:50% 71.2%;animation:turn 1s ease-in-out infinite alternate}}
+@keyframes turn{from{transform:scaleX(1)}to{transform:scaleX(-1)}}
 </style></head><body>
 <div class="mocknote">This is a beta for friends to try. Sign-up and payment aren’t connected yet.</div>
 <header class="top"><a class="logo" href="index.html"><svg viewBox="-24 -3 88 66" aria-hidden="true"><path d="M20 44 L13 60 M20 44 L29 60 M9 60 H33" fill="none" stroke="#2a1a14" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round"/><g class="dish"><g transform="translate(26,36) rotate(38)"><path d="M-23 0 C-20 10 -11 14 0 14 C11 14 20 10 23 0 z" fill="#d9473f" stroke="#d9473f" stroke-width="2" stroke-linejoin="round"/><path d="M-21 -1 L-1 -18 M21 -1 L1 -18" fill="none" stroke="#2a1a14" stroke-width="1.9"/><path d="M-5 0 V-11.5 C-5 -15.5 -2.4 -16 -2.4 -19.5 V-25 H2.4 V-19.5 C2.4 -16 5 -15.5 5 -11.5 V0 z" fill="#2c7a53"/><path d="M-23 0 H23" stroke="#2a1a14" stroke-width="3.4" stroke-linecap="round"/><path d="M-6 -30 A8.4 8.4 0 0 1 6 -30 M-10.5 -35.5 A15.5 15.5 0 0 1 10.5 -35.5" fill="none" stroke="#ff5fa2" stroke-width="3.3" stroke-linecap="round"/></g></g></svg><span>Liquor License Radar</span></a><nav aria-label="Main"><a class="link" href="index.html#why">Why this</a><a class="link" href="pricing.html">Pricing</a><a class="link" href="about.html">About</a><a class="link" href="sample.html">Sample report</a><a class="btn" href="signin.html">Sign in</a></nav></header>
@@ -189,9 +193,9 @@ function startDish(){const all=[...document.querySelectorAll('.top .dish')],calm
  const step=()=>{on=false;d+=(to-d)*.07;if(to-d<.5)d=to;const a='rotate('+dishAt(d).toFixed(2)+' 20 44)';all.forEach(g=>g.setAttribute('transform',a));if(d!==to)go()},go=()=>{if(!on){on=true;requestAnimationFrame(step)}};
  addEventListener('scroll',()=>{const n=Math.min(Math.abs(scrollY-y),400);y=scrollY;if(calm.matches)return;to+=n;go()},{passive:true})}
 startDish();
-function mountReport(root,DATA,open){
- const KEY='llr-sample-v1',CKEY='llr-sample-county';let st={},area='';
- try{st=JSON.parse(localStorage.getItem(KEY)||'{}');area=localStorage.getItem(CKEY)||''}catch(e){}
+function mountReport(root,DATA,open,start){
+ const KEY='llr-sample-v1',CKEY=open?'llr-sample-county':'llr-list-area';let st={},area=start||'';
+ try{st=JSON.parse(localStorage.getItem(KEY)||'{}');const was=localStorage.getItem(CKEY);if(was!==null)area=was}catch(e){}
  const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(st));localStorage.setItem(CKEY,area)}catch(e){}};
  const $=n=>root.querySelector('[data-r="'+n+'"]'),all=q=>[...root.querySelectorAll(q)];
  const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -256,18 +260,23 @@ function startOpen(root,wait){getJson('open.json').then(j=>{wait.hidden=true;mou
 function startSignIn(box,root){
  const $=i=>document.getElementById(i),b64=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0)),sub=self.crypto&&crypto.subtle,SK='llr-key';
  const say=t=>{$('si-say').textContent=t},RSA={name:'RSA-OAEP',hash:'SHA-256'};
- async function openWith(raw){const k=await sub.importKey('pkcs8',raw,RSA,false,['decrypt']),c=await getJson('current.json'),aes=await sub.importKey('raw',await sub.decrypt(RSA,k,b64(c.key)),'AES-GCM',false,['decrypt']);
-  const data=JSON.parse(new TextDecoder().decode(await sub.decrypt({name:'AES-GCM',iv:b64(c.iv)},aes,b64(c.data))));box.hidden=true;$('si-in').hidden=false;mountReport(root,data,false)}
+ async function listKey(raw,id,c){if(!id)return sub.decrypt(RSA,await sub.importKey('pkcs8',raw,RSA,false,['decrypt']),b64(c.key));
+  const mine=c.keys&&c.keys[id];if(!mine)throw Error('off');const EC={name:'ECDH',namedCurve:'P-256'},bits=await sub.deriveBits({name:'ECDH',public:await sub.importKey('raw',b64(mine.p),EC,false,[])},await sub.importKey('pkcs8',raw,EC,false,['deriveBits']),256);
+  return sub.decrypt({name:'AES-GCM',iv:b64(mine.iv)},await sub.importKey('raw',await sub.digest('SHA-256',bits),'AES-GCM',false,['decrypt']),b64(mine.k))}
+ async function openWith({raw,id,start},hold){const t0=Date.now(),hello=$('si-hello');box.hidden=true;hello.hidden=false;$('si-when').textContent='';
+  try{const c=await getJson('current.json'),aes=await sub.importKey('raw',await listKey(raw,id,c),'AES-GCM',false,['decrypt']);
+  const data=JSON.parse(new TextDecoder().decode(await sub.decrypt({name:'AES-GCM',iv:b64(c.iv)},aes,b64(c.data))));const day=data.made||data.asof;$('si-when').textContent='Last updated '+new Date(day+'T12:00:00').toLocaleDateString('en-US',{weekday:'long',month:'long',day:'numeric'})+'.';
+   await new Promise(r=>setTimeout(r,Math.max(0,(hold||0)-(Date.now()-t0))));$('si-in').hidden=false;mountReport(root,data,false,start);scrollTo(0,0)}catch(e){box.hidden=false;throw e}finally{hello.hidden=true}}
  async function unlock(u,p){
   const all=(await getJson('login.json')).logins;if(!all.length)return 'shut';
-  for(const l of all){const salted=new TextEncoder().encode(u.trim().toLowerCase()+'\n'+(l.exact?p.normalize('NFKC'):p.toUpperCase().replace(/[^A-Z0-9]/g,''))),base=await sub.importKey('raw',salted,'PBKDF2',false,['deriveKey']),k=await sub.deriveKey({name:'PBKDF2',hash:'SHA-256',salt:b64(l.salt),iterations:l.rounds},base,{name:'AES-GCM',length:256},false,['decrypt']);
-   let raw=null;try{raw=await sub.decrypt({name:'AES-GCM',iv:b64(l.iv)},k,b64(l.key))}catch(e){continue}return raw}return null}
+  const got=await Promise.all(all.map(async l=>{const salted=new TextEncoder().encode(u.trim().toLowerCase()+'\n'+(l.exact?p.normalize('NFKC'):p.toUpperCase().replace(/[^A-Z0-9]/g,''))),base=await sub.importKey('raw',salted,'PBKDF2',false,['deriveKey']),k=await sub.deriveKey({name:'PBKDF2',hash:'SHA-256',salt:b64(l.salt),iterations:l.rounds},base,{name:'AES-GCM',length:256},false,['decrypt']);
+   try{return{raw:await sub.decrypt({name:'AES-GCM',iv:b64(l.iv)},k,b64(l.key)),id:l.id,start:l.start}}catch(e){return null}}));return got.find(Boolean)||null}
  if(!sub){say('This browser can’t open the locked list. Try a newer one.');return}
  $('si-form').addEventListener('submit',async e=>{e.preventDefault();const b=$('si-go');b.disabled=true;say('Checking…');
-  try{const raw=await unlock($('si-user').value,$('si-pass').value);if(raw==='shut')say('Sign-in isn’t open yet. The sample report is open to everyone.');else if(!raw)say('That username and password don’t match.');else{$('si-pass').value='';say('Opening your list…');await openWith(raw);say('');try{sessionStorage.setItem(SK,btoa(String.fromCharCode(...new Uint8Array(raw))))}catch(x){}}}catch(x){say('The list could not be opened. Please reload and try again.')}b.disabled=false});
+  try{const got=await unlock($('si-user').value,$('si-pass').value);if(got==='shut')say('Sign-in isn’t open yet. The sample report is open to everyone.');else if(!got)say('That username and password don’t match.');else{$('si-pass').value='';await openWith(got,2800);say('');try{sessionStorage.setItem(SK,JSON.stringify({k:btoa(String.fromCharCode(...new Uint8Array(got.raw))),id:got.id,start:got.start}))}catch(x){}}}catch(x){say(x.message==='off'?'That login isn’t switched on yet. Please try again tomorrow.':'The list could not be opened. Please reload and try again.')}b.disabled=false});
  $('si-show').addEventListener('click',()=>{const p=$('si-pass'),on=p.type==='password';p.type=on?'text':'password';$('si-show').textContent=on?'Hide':'Show'});
  $('si-out').addEventListener('click',()=>{try{sessionStorage.removeItem(SK)}catch(x){}location.reload()});
- let kept=null;try{kept=sessionStorage.getItem(SK)}catch(x){}if(kept)openWith(b64(kept)).catch(()=>{try{sessionStorage.removeItem(SK)}catch(x){}})}
+ let kept=null;try{kept=JSON.parse(sessionStorage.getItem(SK))}catch(x){}if(kept&&kept.k)openWith({raw:b64(kept.k),id:kept.id,start:kept.start}).catch(()=>{try{sessionStorage.removeItem(SK)}catch(x){}})}
 function startSignUp(){const f=document.getElementById('su-form'),steps=[...f.querySelectorAll('fieldset')],dots=[...document.querySelectorAll('.su-dots li')];let n=0;
  const show=()=>{steps.forEach((s,i)=>{s.hidden=i!==n});dots.forEach((d,i)=>{d.classList.toggle('on',i===n);d.classList.toggle('past',i<n);d.setAttribute('aria-current',i===n?'step':'false')});document.getElementById('su-back').hidden=!n;const g=document.getElementById('su-next');g.hidden=n===steps.length-1};
  const pick=()=>{const p=f.querySelector('[name=plan]:checked');document.getElementById('su-sum').textContent=p.dataset.n+', '+p.value+' a month'};
